@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>صفحة المستخدمين</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<section>
+  <h2>المستخدمون</h2>
+  <p>حساب واحد لكل قسم. إنشاء حساب جديد لنفس القسم يعوض القديم.</p>
+  <form class="panel">
+    <select name="user"></select>
+    <input name="token" type="password" placeholder="مفتاح خاص بالقادة" dir="ltr">
+    <button class="btn" value="save">إنشاء الحساب</button>
+    <button class="btn" value="remove">حذف الحساب</button>
+    <p role="status"></p>
+  </form>
+  <a href="index.html">العودة للموقع</a>
+</section>
+<script src="js/data.js"></script>
+<script src="js/github.js"></script>
+<script src="js/accounts.js"></script>
+<script>
+if (sessionStorage.getItem('user') !== 'admin') location.href = 'login.html';
+const form = document.querySelector('form');
+const status = form.querySelector('[role=status]');
+form.elements.user.innerHTML = window.SITE.units.map((u) => `<option value="${u.id}">${u.name} (${u.id})</option>`).join('');
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  const user = form.elements.user.value;
+  const remove = e.submitter.value === 'remove';
+  const token = form.elements.token.value.trim();
+  if (!remove && !token) return (status.textContent = 'أدخل مفتاح القادة');
+  status.textContent = 'جاري الحفظ...';
+  try {
+    const password = Accounts.password();
+    const entry = remove ? null : await Accounts.encrypt(token, password);
+    await GH.saveJson('data/users.json', (users) => {
+      if (remove) delete users[user];
+      else users[user] = entry;
+      return users;
+    }, 'تحديث المستخدمين');
+    status.textContent = remove ? 'حذف الحساب. ألغ مفتاح القادة من GitHub أيضا.' : `المستخدم: ${user} | كلمة المرور: ${password} (انسخها الآن، وتعمل بعد دقيقتين)`;
+  } catch (err) {
+    status.textContent = err.message;
+  }
+};
+</script>
+</body>
+</html>

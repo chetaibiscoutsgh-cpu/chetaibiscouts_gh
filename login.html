@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>دخول القادة</title><link rel="stylesheet" href="css/style.css"></head>
+<body>
+<section>
+  <h2>دخول القادة</h2>
+  <p>المدير: اسم المستخدم admin وكلمة المرور هي مفتاح GitHub.</p>
+  <form class="panel">
+    <input name="repo" placeholder="username/repository" dir="ltr" required>
+    <input name="user" placeholder="اسم المستخدم" dir="ltr" required>
+    <input name="password" type="password" placeholder="كلمة المرور" dir="ltr" required>
+    <button class="btn">دخول</button>
+    <p role="status"></p>
+  </form>
+  <a href="index.html">العودة للموقع</a>
+</section>
+<script src="js/github.js"></script>
+<script src="js/accounts.js"></script>
+<script>
+const form = document.querySelector('form');
+form.elements.repo.value = GH.repo();
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  sessionStorage.setItem('repo', form.elements.repo.value.trim());
+  try {
+    const user = form.elements.user.value.trim();
+    const password = form.elements.password.value.trim();
+    let token = password;
+    if (user !== 'admin') {
+      const users = await (await fetch('data/users.json', { cache: 'no-store' })).json();
+      token = await Accounts.decrypt(users[user], password).catch(() => {
+        throw new Error('بيانات خاطئة');
+      });
+    }
+    sessionStorage.setItem('user', user);
+    sessionStorage.setItem('token', token);
+    await GH.readPosts();
+    location.href = 'index.html';
+  } catch (err) {
+    sessionStorage.clear();
+    form.querySelector('[role=status]').textContent = err.message;
+  }
+};
+</script>
+</body>
+</html>
