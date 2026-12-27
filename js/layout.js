@@ -20,7 +20,7 @@ if (u) {
     `<section class="hero home"><div><h1>${S.name}</h1><p class="motto">${S.motto}</p><p>${S.org}، ${S.place}</p><a class="btn" href="#units">تعرّف على أقسامنا</a></div><img src="assets/img/logo.png" alt="شعار الفوج"></section><section><h2>من نحن</h2><p>${S.about}</p></section><section id="units"><h2>الأقسام الكشفية</h2><div class="units">${S.units.map((x) => `<a style="--unit:${x.color}" href="${x.id}.html"><strong>${x.name}</strong><span>${x.about}</span></a>`).join('')}</div></section>`;
 }
 $('footer').innerHTML =
-  `<h2 id="contact">تواصل معنا</h2><p><a href="mailto:${S.email}">${S.email}</a></p><div class="social">${Object.entries(
+  `<h2 id="contact">تواصل معنا</h2><p><a href="https://mail.google.com/mail/?view=cm&to=${S.email}" target="_blank" rel="noopener">${S.email}</a></p><div class="social">${Object.entries(
     S.social,
   )
     .map(
